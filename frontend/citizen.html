@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSPDCL - Citizen Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #0f3460;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .navbar h1 { color: white; font-size: 20px; }
+        .navbar p { color: #aac4e0; font-size: 13px; }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-right span { color: #aac4e0; font-size: 14px; }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* MAIN LAYOUT */
+        .main { padding: 30px; max-width: 1100px; margin: 0 auto; }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f3460;
+            margin-bottom: 24px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #0f3460;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        /* FORM */
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 5px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus { border-color: #0f3460; }
+        textarea { resize: vertical; min-height: 90px; }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #0f3460;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: #1a4a7a; }
+
+        .message {
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .message.error { background: #ffe0e0; color: #c0392b; display: block; }
+        .message.success { background: #e0f5e0; color: #27ae60; display: block; }
+
+        /* AI BADGE */
+        .ai-badge {
+            display: inline-block;
+            background: #e8f4fd;
+            color: #2980b9;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: 6px;
+        }
+
+        /* COMPLAINTS LIST */
+        .complaint-item {
+            border: 1.5px solid #eee;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: border 0.3s;
+        }
+
+        .complaint-item:hover { border-color: #0f3460; }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .complaint-number {
+            font-size: 12px;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .complaint-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .complaint-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        .badge.status-PENDING { background: #fff3cd; color: #856404; }
+        .badge.status-IN_PROGRESS { background: #cce5ff; color: #004085; }
+        .badge.status-RESOLVED { background: #d4edda; color: #155724; }
+        .badge.status-CLOSED { background: #e2e3e5; color: #383d41; }
+
+        .badge.priority-HIGH { background: #f8d7da; color: #721c24; }
+        .badge.priority-MEDIUM { background: #fff3cd; color: #856404; }
+        .badge.priority-LOW { background: #d4edda; color: #155724; }
+
+        .badge.category { background: #e8f4fd; color: #1a5276; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+        }
+
+        .empty-state p { font-size: 14px; margin-top: 8px; }
+
+        .refresh-btn {
+            background: none;
+            border: 1.5px solid #0f3460;
+            color: #0f3460;
+            padding: 7px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            float: right;
+            margin-top: -4px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div>
+        <h1>⚡ CSPDCL</h1>
+        <p>Smart Complaint Management System</p>
+    </div>
+    <div class="nav-right">
+        <span id="welcomeText">Welcome!</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="page-title">Citizen Portal</div>
+
+    <div class="grid">
+
+        <!-- FILE COMPLAINT -->
+        <div class="card">
+            <h2>📝 File New Complaint</h2>
+            <div class="form-group">
+                <label>Complaint Title</label>
+                <input type="text" id="title" placeholder="Brief title of your complaint">
+            </div>
+            <div class="form-group">
+                <label>Description <span class="ai-badge">🤖 AI will auto-categorize</span></label>
+                <textarea id="description" placeholder="Describe your problem in detail..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Address / Location</label>
+                <input type="text" id="address" placeholder="Your area, street, locality">
+            </div>
+            <button class="btn" onclick="fileComplaint()">Submit Complaint</button>
+            <div id="complaintMessage" class="message"></div>
+        </div>
+
+        <!-- MY COMPLAINTS -->
+        <div class="card">
+            <h2>📋 My Complaints
+                <button class="refresh-btn" onclick="loadComplaints()">↻ Refresh</button>
+            </h2>
+            <div id="complaintsList">
+                <div class="empty-state">
+                    <div style="font-size:40px">📭</div>
+                    <p>No complaints yet. File your first complaint!</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api";
+    const token = localStorage.getItem('token');
+    const name = localStorage.getItem('name');
+    const role = localStorage.getItem('role');
+
+    // Redirect if not logged in or wrong role
+    if (!token || role !== 'CITIZEN') {
+        window.location.href = 'login.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `Welcome, ${name}!`;
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'login.html';
+    }
+
+    async function fileComplaint() {
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const address = document.getElementById('address').value;
+        const msg = document.getElementById('complaintMessage');
+
+        if (!title || !description || !address) {
+            msg.className = 'message error';
+            msg.textContent = 'Please fill in all fields';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/citizen/complaints`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ title, description, address })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                msg.className = 'message success';
+                msg.textContent = `Complaint filed! ID: ${data.complaintNumber} | Category: ${data.category} | Priority: ${data.priority}`;
+                document.getElementById('title').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('address').value = '';
+                loadComplaints();
+            } else {
+                msg.className = 'message error';
+                msg.textContent = 'Failed to file complaint. Try again.';
+            }
+        } catch (err) {
+            msg.className = 'message error';
+            msg.textContent = 'Cannot connect to server.';
+        }
+    }
+
+    async function loadComplaints() {
+        try {
+            const res = await fetch(`${API}/citizen/complaints`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+            const container = document.getElementById('complaintsList');
+
+            if (!data.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size:40px">📭</div>
+                        <p>No complaints filed yet.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = data.reverse().map(c => `
+                <div class="complaint-item">
+                    <div class="complaint-header">
+                        <span class="complaint-number">${c.complaintNumber}</span>
+                        ${c.aiCategorized ? '<span class="ai-badge">🤖 AI Categorized</span>' : ''}
+                    </div>
+                    <div class="complaint-title">${c.title}</div>
+                    <div class="complaint-desc">${c.description}</div>
+                    <div class="badges">
+                        <span class="badge status-${c.status}">${c.status.replace('_', ' ')}</span>
+                        <span class="badge priority-${c.priority}">Priority: ${c.priority}</span>
+                        <span class="badge category">${c.category.replace('_', ' ')}</span>
+                    </div>
+                    <div style="font-size:12px; color:#aaa; margin-top:8px;">
+                        Assigned to: ${c.assignedToName}
+                    </div>
+                </div>
+            `).join('');
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    // Load complaints on page open
+    loadComplaints();
+</script>
+</body>
+</html>

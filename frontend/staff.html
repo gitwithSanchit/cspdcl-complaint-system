@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSPDCL - Staff Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0f3460;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .navbar h1 { color: white; font-size: 20px; }
+        .navbar p { color: #aac4e0; font-size: 13px; }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .nav-right span { color: #aac4e0; font-size: 14px; }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .main { padding: 30px; max-width: 900px; margin: 0 auto; }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f3460;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #0f3460;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1.5px solid #0f3460;
+            color: #0f3460;
+            padding: 7px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            float: right;
+            margin-top: -4px;
+        }
+
+        .complaint-item {
+            border: 1.5px solid #eee;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .complaint-number { font-size: 12px; color: #888; font-weight: 600; }
+        .complaint-title { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 4px; }
+        .complaint-desc { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .complaint-address { font-size: 12px; color: #999; margin-bottom: 10px; }
+
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+        .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 12px; }
+
+        .badge.status-PENDING { background: #fff3cd; color: #856404; }
+        .badge.status-IN_PROGRESS { background: #cce5ff; color: #004085; }
+        .badge.status-RESOLVED { background: #d4edda; color: #155724; }
+        .badge.status-CLOSED { background: #e2e3e5; color: #383d41; }
+
+        .badge.priority-HIGH { background: #f8d7da; color: #721c24; }
+        .badge.priority-MEDIUM { background: #fff3cd; color: #856404; }
+        .badge.priority-LOW { background: #d4edda; color: #155724; }
+
+        .badge.category { background: #e8f4fd; color: #1a5276; }
+
+        .update-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        select, input.remark {
+            padding: 8px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        select { flex: 0 0 160px; }
+        input.remark { flex: 1; }
+
+        .update-btn {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .update-btn:hover { background: #1a4a7a; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #aaa; }
+        .empty-state p { font-size: 14px; margin-top: 8px; }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .toast.error { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div>
+        <h1>⚡ CSPDCL</h1>
+        <p>Smart Complaint Management System</p>
+    </div>
+    <div class="nav-right">
+        <span id="welcomeText">Welcome!</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="main">
+    <div class="page-title">Staff Portal — Assigned Complaints</div>
+
+    <div class="card">
+        <h2>📋 My Tasks
+            <button class="refresh-btn" onclick="loadComplaints()">↻ Refresh</button>
+        </h2>
+        <div id="complaintsList">
+            <div class="empty-state">
+                <div style="font-size:40px">📭</div>
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="historyModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:white; border-radius:12px; padding:24px; max-width:500px; width:90%; max-height:70vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="color:#0f3460; font-size:17px;">📜 Complaint History</h2>
+            <button onclick="closeHistory()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#999;">✕</button>
+        </div>
+        <div id="historyContent"></div>
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api";
+    const token = localStorage.getItem('token');
+    const name = localStorage.getItem('name');
+    const role = localStorage.getItem('role');
+
+    if (!token || (role !== 'STAFF' && role !== 'ADMIN')) {
+        window.location.href = 'login.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `Welcome, ${name}!`;
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'login.html';
+    }
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = isError ? 'toast error' : 'toast';
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2500);
+    }
+
+    async function loadComplaints() {
+        try {
+            const res = await fetch(`${API}/staff/complaints`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+            const container = document.getElementById('complaintsList');
+
+            if (!data.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size:40px">📭</div>
+                        <p>No complaints assigned to you yet.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = data.reverse().map(c => `
+                <div class="complaint-item">
+                    <div class="complaint-header">
+                        <span class="complaint-number">${c.complaintNumber}</span>
+                        <span style="font-size:12px; color:#999;">By: ${c.citizenName}</span>
+                    </div>
+                    <div class="complaint-title">${c.title}</div>
+                    <div class="complaint-desc">${c.description}</div>
+                    <div class="complaint-address">📍 ${c.address}</div>
+                    <div class="badges">
+                        <span class="badge status-${c.status}">${c.status.replace('_', ' ')}</span>
+                        <span class="badge priority-${c.priority}">Priority: ${c.priority}</span>
+                        <span class="badge category">${c.category.replace('_', ' ')}</span>
+                    </div>
+                    <button class="refresh-btn" style="float:none; margin-top:0; margin-bottom:10px;" onclick="viewHistory(${c.id})">📜 View History</button>
+                    <div class="update-row">
+                        <select id="status-${c.id}">
+                            <option value="PENDING" ${c.status === 'PENDING' ? 'selected' : ''}>Pending</option>
+                            <option value="IN_PROGRESS" ${c.status === 'IN_PROGRESS' ? 'selected' : ''}>In Progress</option>
+                            <option value="RESOLVED" ${c.status === 'RESOLVED' ? 'selected' : ''}>Resolved</option>
+                            <option value="CLOSED" ${c.status === 'CLOSED' ? 'selected' : ''}>Closed</option>
+                        </select>
+                        <input type="text" class="remark" id="remark-${c.id}" placeholder="Add a remark (optional)">
+                        <button class="update-btn" onclick="updateStatus(${c.id})">Update</button>
+                    </div>
+                </div>
+            `).join('');
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function updateStatus(id) {
+        const status = document.getElementById(`status-${id}`).value;
+        const remark = document.getElementById(`remark-${id}`).value;
+
+        try {
+            const res = await fetch(`${API}/staff/complaints/${id}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ status, remark })
+            });
+
+            if (res.ok) {
+                showToast('Status updated successfully!');
+                loadComplaints();
+            } else {
+                showToast('Failed to update status', true);
+            }
+        } catch (err) {
+            showToast('Cannot connect to server', true);
+        }
+    }
+
+    async function viewHistory(complaintId) {
+      try {
+          const res = await fetch(`${API}/staff/complaints/${complaintId}/history`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const history = await res.json();
+          const container = document.getElementById('historyContent');
+
+          if (!history.length) {
+              container.innerHTML = '<p style="color:#aaa; text-align:center; padding:20px;">No history yet for this complaint.</p>';
+          } else {
+              container.innerHTML = history.map(h => `
+                  <div style="border-left:3px solid #0f3460; padding:10px 16px; margin-bottom:10px; background:#f8f9fa; border-radius:0 8px 8px 0;">
+                      <div style="font-size:13px; font-weight:600; color:#222;">
+                          ${h.oldStatus ? h.oldStatus.replace('_',' ') : 'CREATED'} → ${h.newStatus.replace('_',' ')}
+                      </div>
+                      ${h.remark ? `<div style="font-size:12px; color:#666; margin-top:4px;">"${h.remark}"</div>` : ''}
+                      <div style="font-size:11px; color:#aaa; margin-top:4px;">
+                          By: ${h.changedBy.name} • ${new Date(h.changedAt).toLocaleString()}
+                      </div>
+                  </div>
+              `).join('');
+          }
+
+          document.getElementById('historyModal').style.display = 'flex';
+      } catch (err) {
+          showToast('Failed to load history', true);
+      }
+  }
+
+  function closeHistory() {
+      document.getElementById('historyModal').style.display = 'none';
+  }
+
+    loadComplaints();
+</script>
+</body>
+</html>

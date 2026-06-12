@@ -1,0 +1,82 @@
+description,category,priority
+"There has been no electricity in our area since morning",POWER_OUTAGE,MEDIUM
+"Power cut since last night no light at all",POWER_OUTAGE,MEDIUM
+"Sudden power outage in entire colony",POWER_OUTAGE,MEDIUM
+"No current since 2 hours please fix",POWER_OUTAGE,LOW
+"Bijli nahi aa rahi hai kal se",POWER_OUTAGE,MEDIUM
+"Light gone since yesterday evening still not back",POWER_OUTAGE,MEDIUM
+"Complete blackout in our street for the past 6 hours",POWER_OUTAGE,MEDIUM
+"Power supply disrupted due to storm last night",POWER_OUTAGE,LOW
+"No power in our house since this morning very frustrating",POWER_OUTAGE,MEDIUM
+"Electricity not coming since 3 days in our village",POWER_OUTAGE,HIGH
+"Frequent power cuts every hour disturbing work from home",POWER_OUTAGE,MEDIUM
+"Load shedding happening daily without any notice",POWER_OUTAGE,LOW
+"Our area has no electricity for the last 12 hours",POWER_OUTAGE,HIGH
+"Light chali gayi hai subah se abhi tak nahi aayi",POWER_OUTAGE,MEDIUM
+"Total darkness in our locality no power since evening",POWER_OUTAGE,MEDIUM
+"I received a very high electricity bill this month",HIGH_BILL,LOW
+"My bill amount is double compared to last month",HIGH_BILL,LOW
+"Wrong bill generated for my house please correct it",HIGH_BILL,LOW
+"I have been overcharged on my electricity bill",HIGH_BILL,LOW
+"The bill shows incorrect units consumed",HIGH_BILL,LOW
+"Bill amount is too high compared to my usage",HIGH_BILL,LOW
+"I was charged extra penalty without any reason",HIGH_BILL,LOW
+"This month bill is inflated and seems incorrect",HIGH_BILL,LOW
+"Billing issue need correction on my account",HIGH_BILL,LOW
+"Excess bill received please review and correct",HIGH_BILL,LOW
+"Meri bijli ka bill galat aaya hai sudharne ki kripya karein",HIGH_BILL,LOW
+"My electricity meter is not working properly",METER_ISSUE,LOW
+"Meter reading is showing wrong values",METER_ISSUE,LOW
+"The meter is running very fast than usual",METER_ISSUE,LOW
+"My meter has stopped completely and shows zero",METER_ISSUE,MEDIUM
+"Meter got burnt and is sparking now",METER_ISSUE,HIGH
+"Meter display is broken and unreadable",METER_ISSUE,LOW
+"Old meter needs replacement it is damaged",METER_ISSUE,LOW
+"Meter box is damaged due to rain water entering",METER_ISSUE,MEDIUM
+"My electric meter is making strange noises",METER_ISSUE,LOW
+"Meter tampering suspected please check",METER_ISSUE,LOW
+"I want to apply for a new electricity connection",NEW_CONNECTION,LOW
+"Need new electricity connection for my new house",NEW_CONNECTION,LOW
+"Please install a new meter for my shop",NEW_CONNECTION,LOW
+"Want to get new connection for my farm",NEW_CONNECTION,LOW
+"Applying for new electricity supply for rental property",NEW_CONNECTION,LOW
+"Require new connection application status update",NEW_CONNECTION,LOW
+"New construction site needs electricity connection",NEW_CONNECTION,LOW
+"How can I apply for a new electric meter installation",NEW_CONNECTION,LOW
+"Need a new connection for my recently built house",NEW_CONNECTION,LOW
+"Naya connection lena hai apne ghar ke liye",NEW_CONNECTION,LOW
+"There is smoke coming out of the transformer near my house",OTHER,HIGH
+"Electric pole fell down on the road due to storm",OTHER,HIGH
+"Sparking wires hanging dangerously near school",OTHER,HIGH
+"Transformer near my house is making loud explosion sounds",OTHER,HIGH
+"Someone got electric shock from open wire near my house",OTHER,HIGH
+"Fire broke out near electric pole need immediate help",OTHER,HIGH
+"Live wire fell on the ground in our street very dangerous",OTHER,HIGH
+"Transformer caught fire please send team urgently",OTHER,HIGH
+"There is a burning smell from the electric pole outside",OTHER,HIGH
+"Loose wires near hospital entrance causing danger to patients",OTHER,HIGH
+"General inquiry about electricity tariff rates",OTHER,LOW
+"Need information about subsidy schemes for electricity",OTHER,LOW
+"Want to know the procedure for name transfer in bill",OTHER,LOW
+"Asking about online payment options for electricity bill",OTHER,LOW
+"Need help understanding my electricity bill structure",OTHER,LOW
+"My electric meter is sparking and smells like burning",METER_ISSUE,HIGH
+"Meter caught fire suddenly need urgent help",METER_ISSUE,HIGH
+"Meter box is sparking dangerously near children",METER_ISSUE,HIGH
+"Smoke coming from my electric meter please send team urgently",METER_ISSUE,HIGH
+"Meter exploded with a loud noise just now",METER_ISSUE,HIGH
+"My electricity bill shows a fire hazard warning need urgent correction",HIGH_BILL,MEDIUM
+"Wrong bill caused my connection to be disconnected urgently need help",HIGH_BILL,MEDIUM
+"New connection wire is sparking at the pole near my house",NEW_CONNECTION,HIGH
+"During new connection installation the cable caught fire",NEW_CONNECTION,HIGH
+"Power outage caused a transformer explosion in our area",POWER_OUTAGE,HIGH
+"No electricity and now I can smell burning wires too",POWER_OUTAGE,HIGH
+"Power cut along with sparking from the main pole urgent",POWER_OUTAGE,HIGH
+"Electricity gone and our backup generator caught fire",POWER_OUTAGE,HIGH
+"No power supply for an elderly patient on oxygen at home urgent",POWER_OUTAGE,HIGH
+"Hospital area has no electricity since this morning critical situation",POWER_OUTAGE,HIGH
+"My meter reading seems wrong but nothing urgent just check when free",METER_ISSUE,LOW
+"Meter display not showing numbers properly minor issue",METER_ISSUE,LOW
+"Small issue with new connection paperwork no rush",NEW_CONNECTION,LOW
+"Slight delay in new connection process please update status",NEW_CONNECTION,LOW
+"Minor billing discrepancy of a few rupees this month",HIGH_BILL,LOW

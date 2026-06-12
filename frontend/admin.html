@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSPDCL - Admin Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0f3460;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .navbar h1 { color: white; font-size: 20px; }
+        .navbar p { color: #aac4e0; font-size: 13px; }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .nav-right span { color: #aac4e0; font-size: 14px; }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .main { padding: 30px; max-width: 1100px; margin: 0 auto; }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f3460;
+            margin-bottom: 24px;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .stat-card .num { font-size: 28px; font-weight: 700; color: #0f3460; }
+        .stat-card .label { font-size: 12px; color: #888; margin-top: 4px; font-weight: 600; }
+
+        .stat-card.pending .num { color: #856404; }
+        .stat-card.progress .num { color: #004085; }
+        .stat-card.resolved .num { color: #155724; }
+        .stat-card.closed .num { color: #555; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #0f3460;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1.5px solid #0f3460;
+            color: #0f3460;
+            padding: 7px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            float: right;
+            margin-top: -4px;
+        }
+
+        .complaint-item {
+            border: 1.5px solid #eee;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .complaint-number { font-size: 12px; color: #888; font-weight: 600; }
+        .complaint-title { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 4px; }
+        .complaint-desc { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .complaint-address { font-size: 12px; color: #999; margin-bottom: 10px; }
+
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+        .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 12px; }
+
+        .badge.status-PENDING { background: #fff3cd; color: #856404; }
+        .badge.status-IN_PROGRESS { background: #cce5ff; color: #004085; }
+        .badge.status-RESOLVED { background: #d4edda; color: #155724; }
+        .badge.status-CLOSED { background: #e2e3e5; color: #383d41; }
+
+        .badge.priority-HIGH { background: #f8d7da; color: #721c24; }
+        .badge.priority-MEDIUM { background: #fff3cd; color: #856404; }
+        .badge.priority-LOW { background: #d4edda; color: #155724; }
+
+        .badge.category { background: #e8f4fd; color: #1a5276; }
+
+        .assign-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .assign-row .assigned-info {
+            font-size: 12px;
+            color: #888;
+        }
+
+        select {
+            padding: 8px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            flex: 0 0 220px;
+        }
+
+        .assign-btn {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .assign-btn:hover { background: #1a4a7a; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #aaa; }
+        .empty-state p { font-size: 14px; margin-top: 8px; }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .toast.error { background: #c0392b; }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .filter-btn {
+            background: #f0f2f5;
+            border: 1.5px solid transparent;
+            color: #555;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .filter-btn.active {
+            background: #0f3460;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div>
+        <h1>⚡ CSPDCL</h1>
+        <p>Smart Complaint Management System</p>
+    </div>
+    <div class="nav-right">
+        <span id="welcomeText">Welcome!</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="main">
+    <div class="page-title">Admin Dashboard</div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="num" id="totalCount">0</div>
+            <div class="label">TOTAL</div>
+        </div>
+        <div class="stat-card pending">
+            <div class="num" id="pendingCount">0</div>
+            <div class="label">PENDING</div>
+        </div>
+        <div class="stat-card progress">
+            <div class="num" id="progressCount">0</div>
+            <div class="label">IN PROGRESS</div>
+        </div>
+        <div class="stat-card resolved">
+            <div class="num" id="resolvedCount">0</div>
+            <div class="label">RESOLVED</div>
+        </div>
+        <div class="stat-card closed">
+            <div class="num" id="closedCount">0</div>
+            <div class="label">CLOSED</div>
+        </div>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div class="card">
+        <h2>📋 All Complaints
+            <button class="refresh-btn" onclick="loadDashboard(); loadComplaints();">↻ Refresh</button>
+        </h2>
+
+        <div class="filter-row">
+            <button class="filter-btn active" onclick="filterComplaints('ALL')">All</button>
+            <button class="filter-btn" onclick="filterComplaints('PENDING')">Pending</button>
+            <button class="filter-btn" onclick="filterComplaints('IN_PROGRESS')">In Progress</button>
+            <button class="filter-btn" onclick="filterComplaints('RESOLVED')">Resolved</button>
+            <button class="filter-btn" onclick="filterComplaints('CLOSED')">Closed</button>
+        </div>
+
+        <div id="complaintsList">
+            <div class="empty-state">
+                <div style="font-size:40px">⏳</div>
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const API = "http://localhost:8080/api";
+    const token = localStorage.getItem('token');
+    const name = localStorage.getItem('name');
+    const role = localStorage.getItem('role');
+
+    if (!token || role !== 'ADMIN') {
+        window.location.href = 'login.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `Welcome, ${name} (Admin)`;
+
+    let allComplaints = [];
+    let currentFilter = 'ALL';
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'login.html';
+    }
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = isError ? 'toast error' : 'toast';
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2500);
+    }
+
+    async function loadDashboard() {
+        try {
+            const res = await fetch(`${API}/admin/dashboard`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+
+            document.getElementById('totalCount').textContent = data.totalComplaints;
+            document.getElementById('pendingCount').textContent = data.pendingComplaints;
+            document.getElementById('progressCount').textContent = data.inProgressComplaints;
+            document.getElementById('resolvedCount').textContent = data.resolvedComplaints;
+            document.getElementById('closedCount').textContent = data.closedComplaints;
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function filterComplaints(status) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        renderComplaints();
+    }
+
+    async function loadComplaints() {
+        try {
+            const res = await fetch(`${API}/admin/complaints`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            allComplaints = await res.json();
+            renderComplaints();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function renderComplaints() {
+        const container = document.getElementById('complaintsList');
+        let filtered = allComplaints;
+
+        if (currentFilter !== 'ALL') {
+            filtered = allComplaints.filter(c => c.status === currentFilter);
+        }
+
+        if (!filtered.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div style="font-size:40px">📭</div>
+                    <p>No complaints found.</p>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.slice().reverse().map(c => `
+            <div class="complaint-item">
+                <div class="complaint-header">
+                    <span class="complaint-number">${c.complaintNumber}</span>
+                    <span style="font-size:12px; color:#999;">By: ${c.citizenName}</span>
+                </div>
+                <div class="complaint-title">${c.title}</div>
+                <div class="complaint-desc">${c.description}</div>
+                <div class="complaint-address">📍 ${c.address}</div>
+                <div class="badges">
+                    <span class="badge status-${c.status}">${c.status.replace('_', ' ')}</span>
+                    <span class="badge priority-${c.priority}">Priority: ${c.priority}</span>
+                    <span class="badge category">${c.category.replace('_', ' ')}</span>
+                    ${c.aiCategorized ? '<span class="badge category">🤖 AI</span>' : ''}
+                </div>
+                <div class="assign-row">
+                    <span class="assigned-info">Assigned to: <b>${c.assignedToName}</b></span>
+                    <select id="staff-${c.id}">
+                        <option value="">-- Select Staff --</option>
+                        ${staffList.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                    </select>
+                    <button class="assign-btn" onclick="assignComplaint(${c.id})">Assign</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function assignComplaint(id) {
+        const staffId = document.getElementById(`staff-${id}`).value;
+
+        if (!staffId) {
+            showToast('Please select a staff member', true);
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/admin/complaints/${id}/assign`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ staffId: parseInt(staffId) })
+            });
+
+            if (res.ok) {
+                showToast('Complaint assigned successfully!');
+                loadComplaints();
+            } else {
+                showToast('Failed to assign complaint', true);
+            }
+        } catch (err) {
+            showToast('Cannot connect to server', true);
+        }
+    }
+
+    let staffList = [];
+
+async function loadStaff() {
+    try {
+        const res = await fetch(`${API}/admin/staff`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        staffList = await res.json();
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function init() {
+    await loadStaff();
+    await loadDashboard();
+    await loadComplaints();
+}
+
+init();
+</script>
+</body>
+</html>

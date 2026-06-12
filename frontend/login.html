@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSPDCL - Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #0f3460;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #0f3460;
+            border-bottom: 2px solid #0f3460;
+            margin-bottom: -2px;
+        }
+
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: #0f3460; }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            background: #0f3460;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn:hover { background: #1a4a7a; }
+
+        .message {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 14px;
+            display: none;
+        }
+
+        .message.error { background: #ffe0e0; color: #c0392b; display: block; }
+        .message.success { background: #e0f5e0; color: #27ae60; display: block; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <h1>⚡ CSPDCL</h1>
+        <p>Chhattisgarh State Power Distribution Company</p>
+        <p>Smart Complaint Management System</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('login')">Login</div>
+        <div class="tab" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginSection" class="form-section active">
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password">
+        </div>
+        <button class="btn" onclick="login()">Login</button>
+        <div id="loginMessage" class="message"></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerSection" class="form-section">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Create a password">
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" id="regPhone" placeholder="Enter your phone number">
+        </div>
+        <div class="form-group">
+            <label>Register As</label>
+            <select id="regRole">
+                <option value="CITIZEN">Citizen</option>
+                <option value="STAFF">CSPDCL Staff</option>
+            </select>
+        </div>
+        <button class="btn" onclick="register()">Create Account</button>
+        <div id="registerMessage" class="message"></div>
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api";
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+        if (tab === 'login') {
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.getElementById('loginSection').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab')[1].classList.add('active');
+            document.getElementById('registerSection').classList.add('active');
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const msg = document.getElementById('loginMessage');
+
+        if (!email || !password) {
+            msg.className = 'message error';
+            msg.textContent = 'Please fill in all fields';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('name', data.name);
+
+                msg.className = 'message success';
+                msg.textContent = `Welcome ${data.name}! Redirecting...`;
+
+                setTimeout(() => {
+                    if (data.role === 'ADMIN') window.location.href = 'admin.html';
+                    else if (data.role === 'STAFF') window.location.href = 'staff.html';
+                    else window.location.href = 'citizen.html';
+                }, 1000);
+            } else {
+                msg.className = 'message error';
+                msg.textContent = data.message || 'Invalid email or password';
+            }
+        } catch (err) {
+            msg.className = 'message error';
+            msg.textContent = 'Cannot connect to server. Make sure backend is running.';
+        }
+    }
+
+    async function register() {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const phone = document.getElementById('regPhone').value;
+        const role = document.getElementById('regRole').value;
+        const msg = document.getElementById('registerMessage');
+
+        if (!name || !email || !password || !phone) {
+            msg.className = 'message error';
+            msg.textContent = 'Please fill in all fields';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password, phone, role })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                msg.className = 'message success';
+                msg.textContent = 'Account created! Please login.';
+                
+                // Add these lines to clear the form
+                document.getElementById('regName').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regPhone').value = '';
+                document.getElementById('regRole').value = 'CITIZEN';
+                setTimeout(() => switchTab('login'), 1500);
+            } else {
+                msg.className = 'message error';
+                msg.textContent = data.message || 'Registration failed';
+            }
+        } catch (err) {
+            msg.className = 'message error';
+            msg.textContent = 'Cannot connect to server. Make sure backend is running.';
+        }
+    }
+</script>
+</body>
+</html>

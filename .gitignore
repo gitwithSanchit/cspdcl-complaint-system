@@ -1,0 +1,13 @@
+# Java / Maven
+complaint-system/target/
+complaint-system/.idea/
+complaint-system/*.iml
+complaint-system/HELP.md
+
+# Python
+ai-module/__pycache__/
+ai-module/*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
